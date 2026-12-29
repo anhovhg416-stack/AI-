@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI សម្រាយរឿង Tool (No API Key)</title>
+  <style>
+    :root {
+      --bg: #fff0f5;
+      --card: #ffffff;
+      --text: #2d1b24;
+      --muted: #6e4e5e;
+      --pink-dark: #e65c8a;
+      --border: #f7c6d7;
+      --blue: #2563eb;
+      --green: #16a34a;
+      --red: #dc2626;
+      --shadow: 0 8px 24px rgba(230, 92, 138, 0.14);
+    }
+    body.dark {
+      --bg: #161116;
+      --card: #221922;
+      --text: #fceef3;
+      --muted: #c9a7b6;
+      --pink-dark: #ff8fb1;
+      --border: #3d2a38;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    * { box-sizing: border-box; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Khmer OS Battambang", "Noto Sans Khmer", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.3s, color 0.3s;
+      overflow-x: hidden;
+    }
+    #snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255, 240, 245, 0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+    }
+    body.dark header { background: rgba(22, 17, 22, 0.92); }
+    .icon-btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      border-radius: 10px; padding: 8px 12px; cursor: pointer; font-size: 1rem;
+    }
+    nav#drawer {
+      position: fixed; top: 60px; left: -260px; width: 240px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 0 16px 16px 0; box-shadow: var(--shadow);
+      padding: 12px; z-index: 30; transition: left 0.25s ease;
+    }
+    nav#drawer.open { left: 0; }
+    nav#drawer a {
+      display: block; padding: 10px 12px; color: var(--text);
+      text-decoration: none; border-radius: 10px; margin-bottom: 4px;
+    }
+    nav#drawer a:hover { background: var(--bg); }
+    main { position: relative; z-index: 1; max-width: 820px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 18px; box-shadow: var(--shadow);
+    }
+    h1 { margin: 0 0 6px; font-size: 1.3rem; color: var(--pink-dark); }
+    h2 { margin: 0 0 10px; font-size: 1.08rem; }
+    label { display: block; font-size: 0.88rem; margin: 10px 0 5px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-family: inherit; font-size: 0.95rem;
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    button.btn {
+      border: none; color: #fff; padding: 10px 14px; border-radius: 12px;
+      font-family: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-blue { background: var(--blue); }
+    .btn-green { background: var(--green); }
+    .btn-red { background: var(--red); }
+    video { width: 100%; border-radius: 12px; margin-top: 10px; background: #000; }
+    .status {
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      background: var(--bg); border-left: 4px solid var(--pink-dark); font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow"></canvas>
+  <header>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="icon-btn" onclick="toggleMenu()">☰</button>
+      <strong>🎬 AI សម្រាយរឿង Tool</strong>
+    </div>
+    <button class="icon-btn" id="themeBtn" onclick="toggleTheme()">🌙</button>
+  </header>
+
+  <nav id="drawer">
+    <a href="#stt" onclick="toggleMenu()">📝 Live Auto SRT</a>
+    <a href="#trans" onclick="toggleMenu()">🎬 Free Translate</a>
+    <a href="#tts" onclick="toggleMenu()">🗣 TTS Voice</a>
+    <a href="#vid" onclick="toggleMenu()">🎞 Video Speed</a>
+    <a href="#dl" onclick="toggleMenu()">📥 Link Helper</a>
+  </nav>
+
+  <main>
+    <section class="card">
+      <h1>✨ AI សម្រាយរឿង Tool (No API Key)</h1>
+      <div class="status">ដំណើរការក្នុង Browser ដោយគ្មាន API Key៖ Live Speech-to-SRT, Free Translate, TTS, Video Speed/Volume, និង Export ឯកសារ។</div>
+    </section>
+
+    <!-- 1. Real Live Speech to SRT -->
+    <section class="card" id="stt">
+      <h2>📝 Auto Subtitle / SRT (ស្តាប់សំឡេងពិត)</h2>
+      <div class="row">
+        <div>
+          <label for="recLang">ភាសាសំឡេងចូល</label>
+          <select id="recLang">
+            <option value="en-US">English (en-US)</option>
+            <option value="zh-CN">Chinese (zh-CN)</option>
+            <option value="th-TH">Thai (th-TH)</option>
+            <option value="km-KH">Khmer (km-KH)</option>
+          </select>
+        </div>
+      </div>
+      <textarea id="srtBox" placeholder="ចុច «ចាប់ផ្តើមស្តាប់» ដើម្បីបង្កើត .SRT ពិត..."></textarea>
+      <div class="btns">
+        <button class="btn btn-green" onclick="startRec()">🎙 ចាប់ផ្តើមស្តាប់</button>
+        <button class="btn btn-red" onclick="stopRec()">⏹ បញ្ឈប់</button>
+        <button class="btn btn-blue" onclick="exportFile('subtitle_real.srt', srtBox.value)">💾 ទាញយក .SRT</button>
+      </div>
+      <div class="status" id="recStatus">ស្ថានភាព: រួចរាល់</div>
+    </section>
+
+    <!-- 2. Real Free Translation (No Key) -->
+    <section class="card" id="trans">
+      <h2>🎬 Translate ទៅជាខ្មែរ (MyMemory Free - No Key)</h2>
+      <div class="row">
+        <div>
+          <label for="fromLang">ពីភាសា</label>
+          <select id="fromLang">
+            <option value="en">English</option>
+            <option value="zh-CN">Chinese</option>
+            <option value="th">Thai</option>
+            <option value="vi">Vietnamese</option>
+          </select>
+        </div>
+        <div>
+          <label for="toLang">ទៅភាសា</label>
+          <select id="toLang">
+            <option value="km">ខ្មែរ (Khmer)</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+      </div>
+      <textarea id="srcText" placeholder="បញ្ចូលអត្ថបទ (១ បន្ទាត់ = ១ ឃ្លា)..."></textarea>
+      <textarea id="dstText" placeholder="លទ្ធផលបកប្រែខ្មែរ..."></textarea>
+      <div class="btns">
+        <button class="btn btn-blue" onclick="translateLines()">🌐 បកប្រែឥឡូវនេះ</button>
+        <button class="btn btn-green" onclick="exportFile('khmer_script.txt', dstText.value)">💾 ទាញយក .TXT</button>
+      </div>
+      <div class="status" id="trStatus">ស្ថានភាព: រួចរាល់</div>
+    </section>
+
+    <!-- 3. Real TTS -->
+    <section class="card" id="tts">
+      <h2>🗣 TTS & Audio Preview</h2>
+      <textarea id="ttsInput" placeholder="បញ្ចូលអត្ថបទដើម្បីអានសំឡេង..."></textarea>
+      <div class="row">
+        <div>
+          <label>Speed: <span id="rLbl">1.0</span>x</label>
+          <input type="range" id="rInp" min="0.5" max="2" step="0.1" value="1" oninput="rLbl.textContent=this.value" />
+        </div>
+        <div>
+          <label>Pitch: <span id="pLbl">1.0</span></label>
+          <input type="range" id="pInp" min="0.5" max="1.5" step="0.1" value="1" oninput="pLbl.textContent=this.value" />
+        </div>
+      </div>
+      <div class="btns">
+        <button class="btn btn-green" onclick="playTTS()">▶ ចាក់សំឡេង</button>
+        <button class="btn btn-red" onclick="speechSynthesis.cancel()">⏹ បញ្ឈប់</button>
+      </div>
+    </section>
+
+    <!-- 4. Real Video Speed & Volume -->
+    <section class="card" id="vid">
+      <h2>🎞 Edit & Speed Video</h2>
+      <input type="file" accept="video/*" onchange="vidEl.src = URL.createObjectURL(this.files[0])" />
+      <video id="vidEl" controls playsinline></video>
+      <div class="row">
+        <div>
+          <label>ល្បឿនវីដេអូ: <span id="vLbl">1.0</span>x</label>
+          <input type="range" min="0.5" max="3" step="0.25" value="1" oninput="vLbl.textContent=this.value; vidEl.playbackRate=parseFloat(this.value);" />
+        </div>
+        <div>
+          <label>សំឡេងវីដេអូ: <span id="aLbl">100</span>%</label>
+          <input type="range" min="0" max="100" value="100" oninput="aLbl.textContent=this.value; vidEl.volume=parseFloat(this.value)/100;" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Honest Link Helper (Client-side cannot bypass CORS/DRM) -->
+    <section class="card" id="dl">
+      <h2>📥 TikTok / Facebook / YouTube Link Helper</h2>
+      <input type="url" id="mediaUrl" placeholder="https://..." />
+      <div class="btns">
+        <button class="btn btn-blue" onclick="openMedia()">🔗 បើក Link វីដេអូ</button>
+        <button class="btn btn-green" onclick="copyMedia()">📋 ចម្លង Link</button>
+      </div>
+      <div class="status" id="dlStatus">ចំណាំ៖ Browser មិនអាចទាញវីដេអូផ្ទាល់ពី TikTok/FB/YT ដោយគ្មាន Server/Proxy បានទេ។</div>
+    </section>
+  </main>
+
+  <script>
+    const toggleMenu = () => drawer.classList.toggle("open");
+    const toggleTheme = () => {
+      const d = document.body.classList.toggle("dark");
+      themeBtn.textContent = d ? "☀️" : "🌙";
+    };
+
+    // Real SpeechRecognition -> SRT
+    let rec = null, idx = 1, t0 = 0;
+    function fmt(ms) {
+      const s = Math.max(0, Math.floor(ms / 1000));
+      const h = String(Math.floor(s / 3600)).padStart(2, "0");
+      const m = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+      const sec = String(s % 60).padStart(2, "0");
+      const rem = String(Math.floor(ms % 1000)).padStart(3, "0");
+      return `${h}:${m}:${sec},${rem}`;
+    }
+    function startRec() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return (recStatus.textContent = "Browser នេះមិនគាំទ្រ SpeechRecognition ទេ។");
+      rec = new SR();
+      rec.lang = recLang.value;
+      rec.interimResults = false;
+      rec.continuous = true;
+      t0 = performance.now();
+      let last = 0;
+      rec.onresult = (e) => {
+        const txt = e.results[e.results.length - 1][0].transcript.trim();
+        const start = last;
+        const end = performance.now() - t0;
+        last = end;
+        srtBox.value += `${idx++}\n${fmt(start)} --> ${fmt(end)}\n${txt}\n\n`;
+      };
+      rec.onerror = (e) => (recStatus.textContent = "កំហុស: " + e.error);
+      rec.onend = () => (recStatus.textContent = "ស្ថានភាព: បានបញ្ឈប់");
+      rec.start();
+      recStatus.textContent = "ស្ថានភាព: កំពុងស្តាប់...";
+    }
+    function stopRec() { if (rec) rec.stop(); }
+
+    // Real Free Translation (MyMemory - No Key)
+    async function translateLines() {
+      const lines = srcText.value.split(/\n+/).map(x => x.trim()).filter(Boolean);
+      if (!lines.length) return (trStatus.textContent = "សូមបញ្ចូលអត្ថបទជាមុន។");
+      trStatus.textContent = "កំពុងបកប្រែ...";
+      const out = [];
+      for (const line of lines) {
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(line)}&langpair=${encodeURIComponent(fromLang.value)}|${encodeURIComponent(toLang.value)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        out.push(data?.responseData?.translatedText || line);
+      }
+      dstText.value = out.join("\n");
+      trStatus.textContent = `បកប្រែបាន ${out.length} ឃ្លារួចរាល់។`;
+    }
+
+    function playTTS() {
+      const text = (ttsInput.value || dstText.value || srtBox.value).trim();
+      if (!text) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = parseFloat(rInp.value);
+      u.pitch = parseFloat(pInp.value);
+      speechSynthesis.speak(u);
+    }
+
+    function exportFile(name, text) {
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+    }
+
+    function openMedia() {
+      if (!mediaUrl.value.trim()) return;
+      window.open(mediaUrl.value.trim(), "_blank", "noopener");
+    }
+    async function copyMedia() {
+      if (!mediaUrl.value.trim()) return;
+      await navigator.clipboard.writeText(mediaUrl.value.trim());
+      dlStatus.textContent = "បានចម្លង Link រួចរាល់។";
+    }
+
+    // Snow
+    const ctx = snow.getContext("2d");
+    const resize = () => { snow.width = innerWidth; snow.height = innerHeight; };
+    addEventListener("resize", resize); resize();
+    const flakes = Array.from({ length: 28 }, () => ({
+      x: Math.random() * snow.width, y: Math.random() * snow.height,
+      r: Math.random() * 2 + 0.8, s: Math.random() * 0.5 + 0.25
+    }));
+    (function loop() {
+      ctx.clearRect(0, 0, snow.width, snow.height);
+      ctx.fillStyle = document.body.classList.contains("dark") ? "rgba(255,255,255,0.25)" : "rgba(255,143,177,0.45)";
+      for (const f of flakes) {
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+        f.y += f.s; if (f.y > snow.height) { f.y = -5; f.x = Math.random() * snow.width; }
+      }
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
